@@ -34,9 +34,13 @@ def conexionBD():
         return None
 
 
-## Trackeos
+## ----------------------------------Trackeos-------------------------------------------------
+
+
+#----------------------------------------------------------------------------------------------
 #----------------------------------------------------------------------------------------------
 # Apertura gmail
+#----------------------------------------------------------------------------------------------
 #----------------------------------------------------------------------------------------------
 def insertarTrackApertura(conexion, email, campaña):
     try:
@@ -71,9 +75,7 @@ def track_open(data: str):
 
 #----------------------------------------------------------------------------------------------
 #----------------------------------------------------------------------------------------------
-
-
-#Clica boton registro 
+#Trackeo boton registro 
 #----------------------------------------------------------------------------------------------
 #----------------------------------------------------------------------------------------------
 
@@ -111,5 +113,43 @@ def track_registro(data: str):
     conexion.close()
 
     return RedirectResponse(url=redireccion)
+#----------------------------------------------------------------------------------------------
+#----------------------------------------------------------------------------------------------
+#Trackeo prodcuto
+#----------------------------------------------------------------------------------------------
+#----------------------------------------------------------------------------------------------
+
+def insertarTrackProducto(conexion, email, campaña, id_producto):
+    try:
+        cursor = conexion.cursor()
+        sql = "INSERT INTO track_producto (email, campaña, id_producto, fecha) VALUES (%s, %s, %s, NOW())"
+        cursor.execute(sql, (email, campaña, id_producto))
+        conexion.commit()
+        cursor.close()
+    except pymysql.err.MySQLError as e:
+        print(f"Error al insertar en la base de datos: {e}")
+
+@app.get("/track/producto/{data}")
+def track_producto(data: str):
+    result = pytracking.get_open_tracking_result(data)
+
+    if not result:
+        return Response(status_code=400)
+
+    metadata = result.metadata or {}
+    email_cliente = metadata.get("email")
+    campaña = metadata.get("campaña")
+    id_producto = metadata.get("id_producto")
+    redireccion = metadata.get("redireccion")
+
+    conexion = conexionBD()
+    if not conexion:
+        return Response(status_code=500)
+
+    insertarTrackProducto(conexion, email_cliente, campaña, id_producto)
+    conexion.close()
+
+    return RedirectResponse(url=redireccion)
+
 #----------------------------------------------------------------------------------------------
 #----------------------------------------------------------------------------------------------
