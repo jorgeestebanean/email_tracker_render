@@ -45,7 +45,7 @@ def conexionBD():
 def insertarTrackApertura(conexion, email, campaña):
     try:
         cursor = conexion.cursor()
-        sql = "INSERT INTO track (email, campaña, fecha) VALUES (%s, %s, NOW())"
+        sql = "INSERT INTO track_apertura (email, campaña, fecha) VALUES (%s, %s, NOW())"
         cursor.execute(sql, (email, campaña))
         conexion.commit()
     except pymysql.err.MySQLError as e:
